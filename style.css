@@ -10,7 +10,7 @@ button{font:700 15px system-ui;padding:12px 8px;border:0;border-radius:14px;colo
 button:active{transform:translateY(3px);box-shadow:0 1px 0 #8b2d12}button:disabled{opacity:.4}
 .btns button:first-child{grid-column:1/3;font-size:20px;background:linear-gradient(#7bd389,#2a9d4a);box-shadow:0 4px 0 #165c2a}
 button i{font-size:9px;background:#0007;border-radius:6px;padding:1px 4px;margin-left:3px;font-style:normal}
-#coins{position:fixed;top:8px;right:12px;font-weight:800}
+
 #panel{background:#000a}.box{background:#1b0a10;border:2px solid #ff9f1c;border-radius:18px;padding:14px;width:min(92vw,560px);max-height:90vh;overflow:auto;text-align:center;touch-action:pan-y}
 .box h2{margin:0 0 8px;color:#ffd23f}.box input{font:700 18px system-ui;padding:10px;border-radius:10px;border:2px solid #ff9f1c;background:#0006;color:#fff;text-align:center;width:160px;text-transform:uppercase}
 .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.row b{width:100%;font-size:12px;opacity:.7}
@@ -33,3 +33,22 @@ button i{font-size:9px;background:#0007;border-radius:6px;padding:1px 4px;margin
 .lst{font-size:12px;opacity:.9;max-height:70px;overflow:auto;text-align:center}.go{display:flex;gap:10px}
 #rot{display:none;position:fixed;inset:0;z-index:9;background:#120;align-items:center;justify-content:center;font-size:22px;text-align:center}
 @media(orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+
+#menu{justify-content:flex-start}
+#menu .logo{width:46vw;margin:13vh 0 0 2vw;align-self:flex-start;font-family:'Lilita One','Arial Black',system-ui;font-weight:400;line-height:.9;text-shadow:none;animation:fl 3.2s ease-in-out infinite}
+.logo span{display:block}.l2{display:flex!important;align-items:flex-end;justify-content:center;gap:.12em}
+.l1,.l2 b,.l2 em{-webkit-text-stroke:min(1.5vh,.8vw) #5a1d00;paint-order:stroke fill;text-shadow:0 .07em 0 #a8330a,0 .12em .18em #000a}
+.l1{font-size:min(21vh,11vw);color:#ffcf33}.l2 b{font-size:min(14vh,7.4vw);font-weight:400;color:#ffcf33}
+.l2 em{font-style:normal;font-size:min(21vh,11vw);color:#ff8a1f;text-shadow:0 .07em 0 #a8330a,0 0 .35em #ff5a00}
+#menu .btns{display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 1.2vw;width:min(47vw,640px);margin:0 3vw 0 auto;align-self:center}
+#menu .btns button{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:.6em;font:400 min(3.6vh,2vw) 'Lilita One',system-ui;padding:0 .9em;height:min(9.5vh,5vw);border-radius:1.6vh;border:.3vh solid #ffd08a;background:linear-gradient(#ffa13a,#ec6718);box-shadow:0 .7vh 0 #a8420f,0 1vh 1.4vh #0006;text-shadow:0 .25vh 0 #7a2c07}
+#menu .btns button:first-child{grid-column:1/3;justify-content:center;height:min(14vh,7.4vw);font-size:min(7vh,3.8vw);border-color:#c8ffb0;background:linear-gradient(#66e27a,#27a840);box-shadow:0 0 2.5vh #6dff7aaa,0 .9vh 0 #14682a,0 1.2vh 1.6vh #0006}
+#menu .btns button i{position:absolute;top:-1.4vh;right:.8vw;margin:0;font:400 min(2vh,1.1vw) 'Lilita One',system-ui;background:#ffd23f;color:#7a3a00;border-radius:1vh;padding:.2vh .8vh;text-shadow:none}
+.ic{font-size:1.15em}
+#prof{position:fixed;top:calc(1.2vh + env(safe-area-inset-top));left:calc(1.2vw + env(safe-area-inset-left));display:flex;align-items:center;gap:1vw;background:#1c1634b3;border:.25vh solid #ffffff2a;border-radius:1.6vh;padding:.8vh 1.6vw .8vh .8vh;min-width:20vw;cursor:pointer}
+#prof .av{position:relative;width:min(8vh,4.4vw);height:min(8vh,4.4vw);border-radius:1.2vh;background:linear-gradient(#4aa8ff,#2f6fd6);display:grid;place-items:center;font-size:min(5vh,2.8vw)}
+#prof small{position:absolute;bottom:-.8vh;left:50%;transform:translateX(-50%);background:#000c;border-radius:.8vh;padding:0 .8vh;font:400 min(1.6vh,.9vw) 'Lilita One',system-ui;white-space:nowrap}
+#prof b{display:block;font:400 min(2.8vh,1.6vw) 'Lilita One',system-ui}
+.xp{width:min(16vw,170px);height:1.2vh;background:#0006;border-radius:1vh;overflow:hidden;margin-top:.6vh}.xp i{display:block;height:100%;width:25%;background:linear-gradient(#ffd23f,#ff9f1c);border-radius:1vh}
+#cur{position:fixed;top:calc(1.2vh + env(safe-area-inset-top));right:calc(1.2vw + env(safe-area-inset-right));display:flex;gap:1vw}
+.pill{background:#1c1634b3;border:.25vh solid #ffffff2a;border-radius:1.4vh;padding:.7vh 1.2vw;min-width:min(14vw,150px);display:flex;align-items:center;justify-content:space-between;font:400 min(3.2vh,1.8vw) 'Lilita One',system-ui}

@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 export class UI{bind(g){this.g=g;MP.on('players',()=>{if(this.inLobby)$('#pb').innerHTML=this.lobby()});document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){Audio.init();this.act(b.dataset.a,b.dataset)}});
   document.addEventListener('input',e=>{if(e.target.id==='nm'){save.name=e.target.value.trim().slice(0,10)||'Tu';persist()}})}
  sh(id,on){$(id).classList.toggle('hide',!on)}
- menu(){this.sh('#menu',1);this.sh('#hud',0);this.sh('#over',0);this.sh('#panel',0);$('#coins').textContent='🪙 '+save.coins}
+ menu(){this.sh('#menu',1);this.sh('#hud',0);this.sh('#over',0);this.sh('#panel',0);this.menuInfo()}
  hud(){this.sh('#menu',0);this.sh('#panel',0);this.sh('#over',0);this.sh('#hud',1)}
  upd(o){const m=Math.floor(o.t/60),s=Math.floor(o.t%60),pc=Math.max(0,Math.min(1,o.dist/6));$('#ht').textContent='⏱ '+m+':'+String(s).padStart(2,'0');$('#hl').textContent='🌋 '+o.lava+'m';$('#hp').textContent='👥 '+o.left+'/'+o.n;$('#hr').textContent='🏆 '+o.rank+'°';$('#hn').textContent=o.name;
   $('#sb').style.width=pc*100+'%';$('#sb').style.background='hsl('+pc*120+',90%,50%)';$('#hud').classList.toggle('danger',o.dist<2.5&&o.dist>-1)}
@@ -18,10 +18,11 @@ export class UI{bind(g){this.g=g;MP.on('players',()=>{if(this.inLobby)$('#pb').i
   if(k==='shop'){let h='';i18.forEach(([l,key,p,a])=>a.forEach((o,i)=>{if(!save.owned.includes(p+i))h+=`<button data-a="buy" data-p="${p}" data-i="${i}" style="margin:3px">${l} ${o.t||i+1} · 🪙${price(p,i)}</button>`}));this.open('Negozio 🪙 '+save.coins,(h||'Hai sbloccato tutto!')+'<p class="demo">Monete legate al tuo profilo</p>')}
   if(k==='rank')this.open('Classifica',save.best.length?'<ul>'+save.best.map((b,i)=>`<li>${i+1}. Sopravvissuto ${b.t}s · arrivato ${b.r}° su ${b.n}</li>`).join('')+'</ul><p class="demo">Classifica locale (demo)</p>':'Nessuna partita ancora. Gioca!');
   if(k==='set')this.open('Impostazioni',`<div class="row"><button data-a="tog" data-k="sfx">Effetti: ${save.sfx?'ON':'OFF'}</button><button data-a="tog" data-k="music">Musica: ${save.music?'ON':'OFF'}</button><button data-a="tog" data-k="q">Grafica: ${['Auto','Alta','Bassa'][save.q]}</button></div>`)}
+ menuInfo(){$('#coins').textContent=save.coins;$('#pn').textContent=save.name;$('#lv').textContent='Liv. '+(1+Math.floor(save.games/3));$('#xp').style.width=(1+save.games%3)/4*100+'%'}
  async rank(){this.open('Classifica','Caricamento…');try{const r=await MP.leaderboard();this.open('Classifica online','<ul>'+r.map((x,i)=>`<li>${i+1}. ${x.name} · 🏆${x.wins} · ${x.best}s · ${x.games} partite</li>`).join('')+'</ul>')}catch(e){this.panel('rank')}}
  async act(a,d){const g=this.g;
   if(a==='play')g.start(8);else if(a==='quick')g.start(4);else if(a==='mpstart')MP.startMatch();
-  else if(a==='again')g.online?g.menu():g.start(g.n);else if(a==='menu')g.menu();else if(a==='back'){this.inLobby=false;MP.leaveRoom();this.sh('#panel',0);$('#coins').textContent='🪙 '+save.coins}
+  else if(a==='again')g.online?g.menu():g.start(g.n);else if(a==='menu')g.menu();else if(a==='back'){this.inLobby=false;MP.leaveRoom();this.sh('#panel',0);this.menuInfo()}
   else if(a==='rank')this.rank();else if(['char','shop','set'].includes(a))this.panel(a);
   else if(a==='create'){this.open('Crea stanza','Connessione…');try{await MP.createRoom();this.inLobby=true;this.open('Crea stanza',this.lobby())}catch(e){this.open('Crea stanza','<p style="color:#f88">'+e.message+'</p>')}}
   else if(a==='join')this.open('Entra con codice','<input id="code" maxlength="5" placeholder="CODICE"><br><br><button data-a="joingo">Entra</button><p id="err" style="color:#f88"></p>');

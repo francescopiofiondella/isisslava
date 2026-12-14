@@ -16,16 +16,16 @@ export class Game{constructor(cv,ui,ctl){this.ui=ui;this.ctl=ctl;this.state='men
  this.refreshAvatar();this.loop()}
  setQ(l){this.lvl=l;this.r.setPixelRatio(l===0?Math.min(devicePixelRatio,1.5):l===1?1:.75);this.sun.castShadow=l===0;this.lava.setQ(l)}
  resize(){this.r.setSize(innerWidth,innerHeight,false);const a=innerWidth/innerHeight;this.cam.aspect=a;this.cam.fov=a<1?75:55;this.cam.updateProjectionMatrix()}
- refreshAvatar(){if(this.av)this.scene.remove(this.av);this.av=buildChar(lookOf(save.look));if(this.state==='menu')this.scene.add(this.av)}
+ refreshAvatar(){if(this.av)this.scene.remove(this.av);this.av=buildChar(lookOf(save.look));this.av.scale.setScalar(1.3);if(this.state==='menu')this.scene.add(this.av)}
  clearPlayers(){this.players.forEach(p=>this.scene.remove(p.mesh));this.players=[]}
  menu(){if(this.online){MP.leaveRoom();this.online=false}this.clearPlayers();this.state='menu';this.arena.reset();this.lava.reset();this.refreshAvatar();this.ui.menu();Audio.stopMusic();Audio.want=false}
- start(n=8,roster){Audio.init();this.clearPlayers();this.scene.remove(this.av);this.n=n;this.t=0;this.sendT=0;this.me=null;this.state='count';this.cd=3;this.arena.reset();this.lava.reset();
+ start(n=8,roster){Audio.init();this.clearPlayers();this.scene.remove(this.av);this.bars.b.forEach(b=>b.g.visible=true);this.n=n;this.t=0;this.sendT=0;this.me=null;this.state='count';this.cd=3;this.arena.reset();this.lava.reset();
   const nm=NAMES.slice().sort(()=>Math.random()-.5);this.online=!!roster;if(roster){n=this.n=roster.length;roster.forEach((r,i)=>{const mine=r.id===MP.uid,p=new Player(r.name,r.look,false),a=i/n*6.283;p.id=r.id;p.remote=!mine;p.pos.set(Math.cos(a)*4,0,Math.sin(a)*4);p.tgt=p.pos.clone();this.scene.add(p.mesh);this.players.push(p);if(mine)this.me=p})}else for(let i=0;i<n;i++){const bot=i>0,lk=bot?{color:LOOK.colors[i%8],hat:i%4,acc:(i*3)%4,skin:LOOK.skins[i%5]}:lookOf(save.look),p=new Player(bot?nm[i]:save.name,lk,bot),a=i/n*6.283;p.pos.set(Math.cos(a)*4,0,Math.sin(a)*4);this.scene.add(p.mesh);this.players.push(p)}
   if(!roster)this.me=this.players[0];this.ui.hud();Audio.startMusic();try{document.documentElement.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}}
  loop(){requestAnimationFrame(()=>this.loop());if(this.paused)return;const dt=Math.min(this.clock.getDelta(),.05);this.frame(dt);this.r.render(this.scene,this.cam);
   this.fa+=dt;this.fc++;if(this.fa>2){if(this.fc/this.fa<38&&this.lvl<2&&save.q===0)this.setQ(this.lvl+1);this.fa=this.fc=0}}
  frame(dt){const tt=this.tt+=dt,c=this.cam,L=this.lava;
-  if(this.state==='menu'){L.update(tt,dt,lavaY(0));this.arena.update(tt,dt);this.glow.position.set(0,L.y+4,0);c.position.set(Math.sin(tt*.25)*2.5+2,2.6,6.5);c.lookAt(2.4,1.4,0);this.av.rotation.y=tt*.9;anim(this.av,Math.sin(tt*1.5)>.92?'jump':'idle',0,tt);return}
+  if(this.state==='menu'){L.update(tt,dt,-1.2);this.bars.b.forEach(b=>b.g.visible=false);this.arena.update(tt,dt);this.glow.position.set(0,L.y+4,0);c.position.set(Math.sin(tt*.3)*.5,2.6,6.5);c.lookAt(3.2,3,0);this.av.rotation.y=Math.sin(tt*.8)*.5;anim(this.av,Math.sin(tt*1.5)>.92?'jump':'idle',0,tt);return}
   if(this.state==='count'){this.cd-=dt;this.ui.banner(Math.ceil(this.cd)||1);L.update(tt,dt,lavaY(0));for(const p of this.players)anim(p.mesh,'idle',0,tt+p.t);if(this.cd<=0){this.state='play';this.ui.banner('VIA!',800)}}
   else{this.update(dt);
    if(this.state==='dying'){this.dy-=dt;if(this.dy<=0&&!this.online){let n=0;while(this.players.filter(p=>p.alive).length>1&&n++<9000)this.update(1/30,true);this.check()}}
