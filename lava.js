@@ -1,0 +1,13 @@
+import {CFG} from './config.js';
+class Parts{constructor(s,n,col,size,H,op){this.n=n;this.H=H;this.a=new Float32Array(n*3);this.v=new Float32Array(n);for(let i=0;i<n;i++){this.a[i*3]=(Math.random()-.5)*60;this.a[i*3+1]=Math.random()*H;this.a[i*3+2]=(Math.random()-.5)*60;this.v[i]=1+Math.random()*3}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.a,3));this.pts=new THREE.Points(g,new THREE.PointsMaterial({color:col,size,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending}));this.pts.frustumCulled=false;s.add(this.pts)}
+ update(dt,b){for(let i=0;i<this.n;i++){let y=this.a[i*3+1]+this.v[i]*dt;if(y>b+this.H||y<b-1)y=b;this.a[i*3+1]=y;this.a[i*3]+=Math.sin(y)*dt*.3}this.pts.geometry.attributes.position.needsUpdate=true}}
+class Burst{constructor(s){this.n=90;this.p=new Float32Array(this.n*3).fill(-999);this.v=new Float32Array(this.n*3);this.l=new Float32Array(this.n);this.i=0;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.p,3));this.pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xff8c1a,size:.6,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));this.pts.frustumCulled=false;s.add(this.pts)}
+ emit(x,y,z){for(let k=0;k<30;k++){const i=this.i++%this.n,j=i*3;this.p[j]=x;this.p[j+1]=y;this.p[j+2]=z;this.v[j]=(Math.random()-.5)*10;this.v[j+1]=4+Math.random()*9;this.v[j+2]=(Math.random()-.5)*10;this.l[i]=1}}
+ update(dt){for(let i=0;i<this.n;i++){if(this.l[i]<=0)continue;const j=i*3;this.l[i]-=dt;this.p[j]+=this.v[j]*dt;this.p[j+1]+=this.v[j+1]*dt;this.p[j+2]+=this.v[j+2]*dt;this.v[j+1]-=12*dt;if(this.l[i]<=0)this.p[j+1]=-999}this.pts.geometry.attributes.position.needsUpdate=true}}
+export class Lava{constructor(s){this.y=CFG.lava0;this.u={t:{value:0}};
+ this.mesh=new THREE.Mesh(new THREE.PlaneGeometry(320,320),new THREE.ShaderMaterial({uniforms:this.u,vertexShader:'varying vec2 v;void main(){v=uv*60.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float t;void main(){float n=sin(v.x+t)+sin(v.y*1.3-t*1.2)+sin((v.x+v.y)*.7+t*.6)+sin(length(v-30.)*.9-t*1.5);vec3 c=mix(vec3(.75,.08,0.),vec3(1.,.75,.1),smoothstep(-2.,3.,n));gl_FragColor=vec4(c,1.);}'}));
+ this.mesh.rotation.x=-Math.PI/2;s.add(this.mesh);this.sp=new Parts(s,140,0xffb030,.35,9,1);this.sm=new Parts(s,40,0x663322,3,12,.25);this.burst=new Burst(s)}
+ reset(){this.y=CFG.lava0;this.burst.l.fill(0);this.burst.p.fill(-999)}
+ setQ(l){this.sp.pts.visible=l<2;this.sm.pts.visible=l<1}
+ update(t,dt,y){this.y=y;this.mesh.position.y=y;this.u.t.value=t;this.sp.update(dt,y);this.sm.update(dt,y);this.burst.update(dt)}}
