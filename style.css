@@ -55,3 +55,9 @@ button i{font-size:9px;background:#0007;border-radius:6px;padding:1px 4px;margin
 
 #c{touch-action:none}#bj{width:104px;height:104px;font-size:17px}#br{right:calc(142px + env(safe-area-inset-right));bottom:64px;width:78px;height:78px}
 #top span{font-size:17px}#sbw{height:14px}
+#menu .logo{position:absolute;top:1vh;left:50%;transform:translateX(-50%);width:max-content;margin:0;animation:none}#menu .l1{font-size:9vh}#menu .l2 b{font-size:6vh}#menu .l2 em{font-size:9vh}
+#side{position:absolute;left:calc(2vw + env(safe-area-inset-left));top:18vh;display:grid;gap:2vh}#side button{width:14vh;height:14vh;padding:0;font-size:5.5vh;line-height:1;background:linear-gradient(#5cc8ff,#1f7fe0);border:.5vh solid #fff;box-shadow:0 .9vh 0 #0e4a8c}#side span{display:block;font:400 2.4vh 'Lilita One',system-ui}
+#go{position:absolute;right:calc(3vw + env(safe-area-inset-right));bottom:5vh;width:32vw;display:grid;gap:2.5vh}#playb{height:20vh;font:400 10vh 'Lilita One',system-ui;background:linear-gradient(#ffe34d,#ffae00);border:.7vh solid #fff;box-shadow:0 1.2vh 0 #b56a00;text-shadow:0 .5vh 0 #8a4b00}
+#mode{height:17vh;padding:0;font:400 4.5vh 'Lilita One',system-ui;background:linear-gradient(#b15cff,#6c2bd9);border:.5vh solid #fff;box-shadow:0 .9vh 0 #3f1787}#mode small{font-size:2.6vh;opacity:.8}
+#mp{position:absolute;left:calc(2vw + env(safe-area-inset-left));bottom:2vh;display:flex;gap:1.5vw}#mp button{padding:1.5vh 2vw}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cards big,.cards small{display:block}.cards big{font-size:28px}.cards small{font-weight:400;font-size:11px}

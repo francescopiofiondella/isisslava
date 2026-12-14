@@ -5,10 +5,10 @@ export class Plat{constructor(s,x,y,z,w,d,type){this.w=w;this.d=d;this.h=.8;this
  this.mesh=new THREE.Mesh(new THREE.BoxGeometry(w,.8,d),mats(type));if(type==='move'&&this.ph<=3)this.mesh.rotation.y=Math.PI/2;this.mesh.castShadow=this.mesh.receiveShadow=true;s.add(this.mesh);this.reset()}
  top(){return this.mesh.position.y+.4}
  reset(){this.solid=true;this.crum=false;this.timer=0;this.dx=this.dz=0;this.mesh.position.copy(this.o);this.mesh.visible=true}
- touch(){if(this.type==='crumble'&&!this.crum){this.crum=true;this.timer=1.15}}
+ touch(){if(this.type==='crumble'&&!this.crum){this.crum=true;this.timer=this.delay||1.15}}
  update(t,dt){const m=this.mesh.position;this.dx=this.dz=0;
   if(this.type==='move'){const ox=m.x,oz=m.z,s=Math.sin(t*.9+this.ph)*3.5;if(this.ph>3)m.x=this.o.x+s;else m.z=this.o.z+s;this.dx=m.x-ox;this.dz=m.z-oz}
-  else if(this.type==='crumble'&&this.crum){this.timer-=dt;m.x=this.o.x+Math.sin(t*70)*.05;if(this.timer<=0){this.solid=false;m.y-=15*dt;if(m.y<-40)this.mesh.visible=false}}
+  else if(this.type==='crumble'&&this.crum){this.timer-=dt;m.x=this.o.x+Math.sin(t*70)*.05;if(this.timer<=0){this.solid=false;m.y-=15*dt;if(m.y<-40)this.mesh.visible=false;if(this.regen&&this.timer<-3)this.reset()}}
   else if(this.type==='vanish'){const c=(t+this.ph)%4;this.solid=c<2.8;this.mesh.visible=this.solid&&(c<2.2||Math.floor(t*10)%2===0)}}}
 export class Arena{constructor(s){this.plats=[new Plat(s,0,0,0,16,16,'static')];this.pickups=[];const T=['static','move','crumble','slip','vanish','static','crumble'];
  for(let k=0;k<2;k++)for(let i=0;i<20;i++){const a=i*.55+k*Math.PI,r=11+(i%3)*2.5,y=1.2+i*.95,q=new Plat(s,Math.cos(a)*r,y,Math.sin(a)*r,6.5,6.5,T[(i+k*3)%7]);this.plats.push(q);
