@@ -52,3 +52,6 @@ button i{font-size:9px;background:#0007;border-radius:6px;padding:1px 4px;margin
 .xp{width:min(16vw,170px);height:1.2vh;background:#0006;border-radius:1vh;overflow:hidden;margin-top:.6vh}.xp i{display:block;height:100%;width:25%;background:linear-gradient(#ffd23f,#ff9f1c);border-radius:1vh}
 #cur{position:fixed;top:calc(1.2vh + env(safe-area-inset-top));right:calc(1.2vw + env(safe-area-inset-right));display:flex;gap:1vw}
 .pill{background:#1c1634b3;border:.25vh solid #ffffff2a;border-radius:1.4vh;padding:.7vh 1.2vw;min-width:min(14vw,150px);display:flex;align-items:center;justify-content:space-between;font:400 min(3.2vh,1.8vw) 'Lilita One',system-ui}
+
+#c{touch-action:none}#bj{width:104px;height:104px;font-size:17px}#br{right:calc(142px + env(safe-area-inset-right));bottom:64px;width:78px;height:78px}
+#top span{font-size:17px}#sbw{height:14px}

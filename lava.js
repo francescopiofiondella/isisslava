@@ -7,7 +7,7 @@ class Burst{constructor(s){this.n=90;this.p=new Float32Array(this.n*3).fill(-999
  update(dt){for(let i=0;i<this.n;i++){if(this.l[i]<=0)continue;const j=i*3;this.l[i]-=dt;this.p[j]+=this.v[j]*dt;this.p[j+1]+=this.v[j+1]*dt;this.p[j+2]+=this.v[j+2]*dt;this.v[j+1]-=12*dt;if(this.l[i]<=0)this.p[j+1]=-999}this.pts.geometry.attributes.position.needsUpdate=true}}
 export class Lava{constructor(s){this.y=CFG.lava0;this.u={t:{value:0}};
  this.mesh=new THREE.Mesh(new THREE.PlaneGeometry(320,320),new THREE.ShaderMaterial({uniforms:this.u,vertexShader:'varying vec2 v;void main(){v=uv*60.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float t;void main(){float n=sin(v.x+t)+sin(v.y*1.3-t*1.2)+sin((v.x+v.y)*.7+t*.6)+sin(length(v-30.)*.9-t*1.5);vec3 c=mix(vec3(.75,.08,0.),vec3(1.,.75,.1),smoothstep(-2.,3.,n));gl_FragColor=vec4(c,1.);}'}));
- this.mesh.rotation.x=-Math.PI/2;s.add(this.mesh);this.sp=new Parts(s,140,0xffb030,.35,9,1);this.sm=new Parts(s,40,0x663322,3,12,.25);this.burst=new Burst(s)}
+ this.mesh.rotation.x=-Math.PI/2;s.add(this.mesh);this.sp=new Parts(s,90,0xffb030,.22,9,1);this.sm=new Parts(s,40,0x663322,3,12,.25);this.burst=new Burst(s)}
  reset(){this.y=CFG.lava0;this.burst.l.fill(0);this.burst.p.fill(-999)}
- setQ(l){this.sp.pts.visible=l<2;this.sm.pts.visible=l<1}
+ setQ(l){this.sp.pts.visible=l<2;this.sm.pts.visible=false}
  update(t,dt,y){this.y=y;this.mesh.position.y=y;this.u.t.value=t;this.sp.update(dt,y);this.sm.update(dt,y);this.burst.update(dt)}}
