@@ -1,4 +1,4 @@
-import {save,persist,LOOK,price} from './config.js';import {Audio} from './audio.js';import {MP} from './multiplayer.js';
+import {save,persist,LOOK,price,own} from './config.js';import {has} from './assets.js';import {Audio} from './audio.js';import {MP} from './multiplayer.js';
 import {MODES} from './modes.js';
 const $=s=>document.querySelector(s);
 export class UI{bind(g){this.g=g;MP.on('players',()=>{if(this.inLobby)$('#pb').innerHTML=this.lobby()});document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){Audio.init();this.act(b.dataset.a,b.dataset)}});
@@ -12,11 +12,11 @@ export class UI{bind(g){this.g=g;MP.on('players',()=>{if(this.inLobby)$('#pb').i
  toast(t){const b=$('#ts');b.textContent=t;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');clearTimeout(this.tm);this.tm=setTimeout(()=>b.textContent='',1400)}
  open(t,h){$('#pt').textContent=t;$('#pb').innerHTML=h;this.sh('#panel',1)}
  lobby(){const r=MP.room;if(!r)return "";return `<h3>Codice stanza: <b>${r.code}</b></h3><ul>${MP.players.map(p=>`<li>${p.id===MP.uid?"⭐":"👤"} ${p.name}</li>`).join("")}</ul>`+(r.host?`<button data-a="mpstart" ${MP.players.length<2?"disabled":""}>▶ AVVIA PARTITA (${MP.players.length})</button>`:"<p>In attesa che l'host avvii…</p>")}
- sw(it){const o=save.owned.includes(it.p+it.i);return `<button class="sw ${save.look[it.k]===it.i?'on':''}" ${o?'':'disabled'} data-a="pick" data-k="${it.k}" data-i="${it.i}" style="${it.s||''}">${o?it.t||'':'🔒'}</button>`}
- items(){const L=LOOK;return [['Colore','color','c',L.colors.map((c,i)=>({s:'background:'+c,t:''}))],['Cappello','hat','h',L.hats.map(t=>({t}))],['Accessorio','acc','a',L.accs.map(t=>({t}))],['Pelle','skin','s',L.skins.map(c=>({s:'background:'+c,t:''}))]]}
+ sw(it){const o=own(it.p+it.i);return `<button class="sw ${save.look[it.k]===it.i?'on':''}" ${o?'':'disabled'} data-a="pick" data-k="${it.k}" data-i="${it.i}" style="${it.s||''}">${o?it.t||'':'🔒'}</button>`}
+ items(){const L=LOOK;if(has())return [['Eroe','ch','e',L.heroes.map(t=>({t}))]];return [['Colore','color','c',L.colors.map((c,i)=>({s:'background:'+c,t:''}))],['Cappello','hat','h',L.hats.map(t=>({t}))],['Accessorio','acc','a',L.accs.map(t=>({t}))],['Pelle','skin','s',L.skins.map(c=>({s:'background:'+c,t:''}))]]}
  panel(k){const i18=this.items();
   if(k==='char')this.open('Personaggio','<div class="row"><b>Nome</b><input id="nm" maxlength="10" value="'+save.name+'"></div>'+i18.map(([l,key,p,a])=>`<div class="row"><b>${l}</b>${a.map((o,i)=>this.sw({...o,k:key,p,i})).join('')}</div>`).join('')+'<p style="font-size:12px">I blocchi 🔒 si sbloccano nel Negozio.</p>');
-  if(k==='shop'){let h='';i18.forEach(([l,key,p,a])=>a.forEach((o,i)=>{if(!save.owned.includes(p+i))h+=`<button data-a="buy" data-p="${p}" data-i="${i}" style="margin:3px">${l} ${o.t||i+1} · 🪙${price(p,i)}</button>`}));this.open('Negozio 🪙 '+save.coins,(h||'Hai sbloccato tutto!')+'<p class="demo">Monete legate al tuo profilo</p>')}
+  if(k==='shop'){let h='';i18.forEach(([l,key,p,a])=>a.forEach((o,i)=>{if(!own(p+i))h+=`<button data-a="buy" data-p="${p}" data-i="${i}" style="margin:3px">${l} ${o.t||i+1} · 🪙${price(p,i)}</button>`}));this.open('Negozio 🪙 '+save.coins,(h||'Hai sbloccato tutto!')+'<p class="demo">Monete legate al tuo profilo</p>')}
   if(k==='rank')this.open('Classifica',save.best.length?'<ul>'+save.best.map((b,i)=>`<li>${i+1}. Sopravvissuto ${b.t}s · arrivato ${b.r}° su ${b.n}</li>`).join('')+'</ul><p class="demo">Classifica locale (demo)</p>':'Nessuna partita ancora. Gioca!');
   if(k==='set')this.open('Impostazioni',`<div class="row"><button data-a="tog" data-k="sfx">Effetti: ${save.sfx?'ON':'OFF'}</button><button data-a="tog" data-k="music">Musica: ${save.music?'ON':'OFF'}</button><button data-a="tog" data-k="q">Grafica: ${['Auto','Alta','Bassa'][save.q]}</button></div>`)}
  menuInfo(){const m=MODES[save.mode]||MODES.lava;$('#mode').innerHTML=m.icon+' '+m.name+'<br><small>Cambia gioco</small>';$('#coins').textContent=save.coins;$('#pn').textContent=save.name;$('#lv').textContent='Liv. '+(1+Math.floor(save.games/3));$('#xp').style.width=(1+save.games%3)/4*100+'%'}
