@@ -1,5 +1,5 @@
 import {A,prop,shade} from './assets.js';
-const barM=len=>{const b=prop('bar_red');b.scale.set(len/4,.7,.7);b.position.y=-.35;return shade(b)};
+const barM=len=>{const b=prop('bar_red');b.scale.set(len/4,.7,.7);b.position.y=-.35;const g=new THREE.Group();g.add(shade(b));for(const sx of[-1,1]){const k=prop('k_spike');if(!k)break;k.scale.setScalar(1.6);k.position.set(sx*len/2,-.72,0);g.add(shade(k))}return g};
 function trap(k,hx,hy,hz){const g=new THREE.Group(),o=prop(k==='wall'?'bar_red':k==='ball'?'bomb':'spikecyl');if(k==='wall'){o.rotation.y=Math.PI/2;o.scale.set(hz*2/4,hy*2,hx*2);o.position.y=-hy}g.add(shade(o));return g}
 // Barre rotanti sulla piattaforma centrale e su quella finale
 export class Bars{constructor(s,ar,spec){this.s=s;this.traps=[];this.b=(spec||[[ar.plats[0],13,1.1],[ar.plats[ar.plats.length-1],8,1.8]]).map(([pl,len,spd,yo=1.3,hm=1.7,pw=14,rp=80])=>{const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0xe63946,emissive:0x550000});const bar=A.props?barM(len):new THREE.Mesh(new THREE.BoxGeometry(len,.7,.7),m);bar.castShadow=true;g.add(bar,new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1.2,8),m));g.position.set(pl.o.x,pl.o.y+yo,pl.o.z);s.add(g);return{g,pl,len,spd,hm,pw,rp,th:spd<0?1.57:0}});if(!spec)ar.plats.filter(p=>p.type==='static').slice(1,-1).forEach((p,i)=>this.add('wall',p.o.x,p.top(),p.o.z,{a:2.4,v:1.6,ph:i*2}))}
