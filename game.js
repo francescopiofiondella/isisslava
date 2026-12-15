@@ -51,7 +51,7 @@ export class Game{constructor(cv,ui,ctl){this.ui=ui;this.ctl=ctl;this.state='men
   for(let i=0;i<pl.length;i++)for(let j=i+1;j<pl.length;j++){const a=pl[i],b=pl[j];if(!a.alive||!b.alive)continue;const dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z,d=Math.hypot(dx,dz);if(d<1.2&&d>.001&&Math.abs(a.pos.y-b.pos.y)<1.6){const o=(1.2-d)/2/d;a.pos.x-=dx*o;a.pos.z-=dz*o;b.pos.x+=dx*o;b.pos.z+=dz*o}}
   if(!q)for(const p of pl){if(!p.alive||p.remote)continue;const v=p.vel,sp=Math.hypot(v.x,v.z);if(sp>.6){let a=Math.atan2(v.x,v.z)-p.mesh.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));p.mesh.rotation.y+=a*(1-Math.exp(-18*dt))}anim(p.mesh,!p.grounded?(v.y>0?'jump':'fall'):sp>1?'run':'idle',sp,t+p.t)}
   this.check()}
- pick(p,k,q){if(k.type==='coin'){p.coins++;if(!q&&p===this.me)Audio.sfx('coin')}else{p.fx[k.type]=6;if(p===this.me){this.ui.toast(k.type==='speed'?'⚡ VELOCITÀ!':'🦘 SUPER SALTO!');Audio.sfx('coin')}}}
+ pick(p,k,q){if(k.type==='coin'||k.type==='gem'){p.coins+=k.type==='gem'?3:1;if(!q&&p===this.me)Audio.sfx('coin')}else{p.fx[k.type]=6;if(p===this.me){this.ui.toast(k.type==='speed'?'⚡ VELOCITÀ!':'🦘 SUPER SALTO!');Audio.sfx('coin')}}}
  kill(p,q){p.alive=false;p.deathT=this.t;if(p===this.me&&navigator.vibrate)navigator.vibrate(180);p.rank=this.players.filter(x=>x.alive).length+1;if(!q){this.lava.burst.emit(p.pos.x,this.lava.y,p.pos.z);Audio.sfx('elim')}
   if(this.online&&p===this.me)MP.sendDead({id:p.id});if(p===this.me&&this.state==='play'){this.state='dying';this.dy=1.6}}
  check(){if(this.state!=='play'&&this.state!=='dying')return;

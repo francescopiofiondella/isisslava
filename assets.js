@@ -1,6 +1,9 @@
 // Caricamento asset 3D (GLB). Se qualcosa non si carica il gioco usa i modelli procedurali originali.
 export const HEROES=['Knight','Barbarian','Mage','Rogue','Ranger','Rogue_Hooded'];
 export const A={heroes:null,clips:null,props:null,volcano:null};
+// pezzi extra presi direttamente dai kit Kenney (cartella assets/kenney): kp_ = Platformer Kit, kg_ = Minigolf Kit. Nomi con '_' al posto di '-'
+const XK={plat:['tree-pine-snow','tree-snow','chest','crate-strong','crate-item','plant','flowers-tall'],golf:['flag-large-red','flag-large-blue','flag-large-green']},XL=[];
+for(const d in XK)for(const n of XK[d])XL.push([(d==='plat'?'kp_':'kg_')+n.replace(/-/g,'_'),'assets/kenney/'+d+'/'+n+'.glb']);
 export const has=()=>!!(A.heroes&&A.clips);
 const lin=x=>Math.pow(x,1/2.2),TC={};
 // il gioco lavora in spazio colore "grezzo": le texture restano lineari e i colori base vengono convertiti
@@ -10,9 +13,11 @@ function fix(root,lava){root.traverse(o=>{if(!o.isMesh)return;for(const m of[].c
 const ld=u=>new Promise((ok,no)=>new THREE.GLTFLoader().load(u,ok,undefined,no));
 export async function loadAssets(prog){
  if(!THREE.GLTFLoader||!THREE.SkeletonUtils)return false;
- const tot=HEROES.length+3;let n=0;const run=p=>p.then(r=>r,e=>{console.warn('asset',e);return null}).then(r=>{prog&&prog(++n/tot);return r});
- const [anim,props,vol,...hs]=await Promise.all([run(ld('assets/anim.glb')),run(ld('assets/props.glb')),run(ld('assets/volcano.glb')),...HEROES.map(h=>run(ld('assets/chars/'+h+'.glb')))]);
+ const tot=HEROES.length+3+XL.length;let n=0;const run=p=>p.then(r=>r,e=>{console.warn('asset',e);return null}).then(r=>{prog&&prog(++n/tot);return r});
+ const [anim,props,vol,...rest]=await Promise.all([run(ld('assets/anim.glb')),run(ld('assets/props.glb')),run(ld('assets/volcano.glb')),...HEROES.map(h=>run(ld('assets/chars/'+h+'.glb'))),...XL.map(x=>run(ld(x[1])))]);
+ const hs=rest.slice(0,HEROES.length),xs=rest.slice(HEROES.length);
  if(props){A.props={};props.scene.children.forEach(o=>A.props[o.name]=o);fix(props.scene)}
+ xs.forEach((g,i)=>{if(g&&A.props){fix(g.scene);A.props[XL[i][0]]=g.scene}});
  if(vol){fix(vol.scene,true);A.volcano=vol.scene}
  if(anim&&hs.every(Boolean)){A.clips={};anim.animations.forEach(c=>A.clips[c.name]=c);A.heroes={};hs.forEach((g,i)=>{fix(g.scene);A.heroes[HEROES[i]]=g.scene})}
  return has()}

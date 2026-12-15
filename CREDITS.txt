@@ -4,3 +4,4 @@ Asset 3D usati (cartella assets/)
 - Vulcano, trampolino, bomba/cilindro chiodato: modelli Sketchfab forniti dall'utente.
   ATTENZIONE: controlla licenza e autore sulla pagina Sketchfab di ciascuno (se CC-BY serve citare l'autore).
 - Piattaforme, decorazioni e livelli: Kenney - Platformer Kit 4.1 e Minigolf Kit, CC0 - www.kenney.nl
+- Pezzi extra in assets/kenney/ (scrigno, casse, alberi innevati, piante, bandiere): Kenney - Platformer Kit 4.1 e Minigolf Kit, CC0 - www.kenney.nl

@@ -11,9 +11,10 @@ function vis(w,d,type){const g=new THREE.Group(),[n,tc]=SK[type],s=prop(n);if(tc
  else if(type!=='static'&&k>=4.5){const m=new THREE.Mesh(DG,decal(type));m.rotation.x=-Math.PI/2;m.position.y=.42;m.scale.setScalar(k*.55);g.add(m)}
  return g}
 function box(w,d,type){const bg=new THREE.BoxGeometry(w,.8,d);bg.clearGroups();bg.addGroup(0,12,0);bg.addGroup(12,6,1);bg.addGroup(18,18,0);return new THREE.Mesh(bg,mats(type))}
-function pickup(ty,c){const kn=hasK(),o=A.props&&prop(kn&&ty==='coin'?'k_coin':kn&&ty==='jump'?'k_spring':ty==='coin'?'coin':ty==='speed'?'bolt':'springpad');
+export function pickup(ty,c){const kn=hasK(),o=A.props&&prop(kn&&ty==='gem'?'k_jewel':kn&&ty==='coin'?'k_coin':kn&&ty==='jump'?'k_spring':ty==='coin'||ty==='gem'?'coin':ty==='speed'?'bolt':'springpad');
+ if(o&&ty==='gem'&&kn){o.scale.setScalar(3.4);tint(o,0xffffff,0x3a1050);return centered(o)}
  if(o){o.scale.setScalar(kn&&ty==='coin'?3.3:kn&&ty==='jump'?2.4:ty==='coin'?1.15:ty==='speed'?1.5:.95);tint(o,0xffffff,ty==='coin'?0x4a3000:ty==='speed'?0x6a5000:0x004a18);return centered(o)}
- return new THREE.Mesh(ty==='coin'?new THREE.CylinderGeometry(.6,.6,.16,20).rotateX(Math.PI/2):new THREE.OctahedronGeometry(.75),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.6}))}
+ return new THREE.Mesh(ty==='coin'||ty==='gem'?new THREE.CylinderGeometry(.6,.6,.16,20).rotateX(Math.PI/2):new THREE.OctahedronGeometry(.75),new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.6}))}
 function rock(i,rk){const o=A.props&&prop(i%2?'rock1':'rock3');if(!o)return new THREE.Mesh(new THREE.DodecahedronGeometry(2+Math.random()*3),rk);tint(o,0x8a6e6e);o.scale.setScalar((i%2?3.2:2.6)+Math.random()*2.2);o.rotation.y=Math.random()*6.28;return shade(o)}
 
 // ---- Pezzi Kenney (Platformer Kit / Minigolf Kit): blocchi scalati e "piastrellati" sul collider a scatola ----
@@ -35,7 +36,7 @@ function kvis(w,d,type,th){const g=new THREE.Group();let n='k_grass',ms=2.08,mh=
 // piazza un pezzo di decorazione (nessuna collisione)
 export function put(g,n,x,y,z,s=1,ry=0,tc){const o=prop(n);if(!o)return null;if(tc!=null)tint(o,tc);o.scale.setScalar(s);o.position.set(x,y,z);o.rotation.y=ry;shade(o);g.add(o);return o}
 // isolotti di roccia con pini attorno all'arena (sullo sfondo, nella lava)
-export function islands(g,y,n=12,r0=34,r1=52,cz=0){if(!A.props||!A.props.k_rocks)return;for(let i=0;i<n;i++){const a=i*6.283/n+Math.random()*.35,r=r0+Math.random()*(r1-r0),x=Math.cos(a)*r,z=cz+Math.sin(a)*r,s=10+Math.random()*7;put(g,'k_rocks',x,y,z,s,Math.random()*6.28,0xb4a4a4);if(i%2===0)put(g,'k_pine',x,y+s*.3,z,s*.28,Math.random()*6.28);else if(i%3===1)put(g,'k_pines',x+1,y+s*.3,z,s*.3,0)}}
+export function islands(g,y,n=12,r0=34,r1=52,cz=0){if(!A.props||!A.props.k_rocks)return;for(let i=0;i<n;i++){const a=i*6.283/n+Math.random()*.35,r=r0+Math.random()*(r1-r0),x=Math.cos(a)*r,z=cz+Math.sin(a)*r,s=10+Math.random()*7;put(g,'k_rocks',x,y,z,s,Math.random()*6.28,0xb4a4a4);if(i%2===0)put(g,'k_pine',x,y+s*.3,z,s*.28,Math.random()*6.28);else if(i%3===1)put(g,'k_pines',x+1,y+s*.3,z,s*.3,0);else put(g,'kp_tree_snow',x+.5,y+s*.3,z,s*.26,Math.random()*6.28)}}
 export class Plat{constructor(s,x,y,z,w,d,type,theme){this.w=w;this.d=d;this.h=.8;this.type=type;this.slip=type==='slip';this.o=new THREE.Vector3(x,y-.4,z);this.ph=((Plat.n=(Plat.n||0)+1)*2.399)%6;
  this.mesh=hasK()?kvis(w,d,type,theme):A.props?vis(w,d,type):box(w,d,type);this.bz=type==='belt'?3.5:0;if(type==='move'&&this.ph<=3)this.mesh.rotation.y=Math.PI/2;this.mesh.castShadow=this.mesh.receiveShadow=true;s.add(this.mesh);this.reset()}
  top(){return this.mesh.position.y+.4}
@@ -48,10 +49,13 @@ export class Plat{constructor(s,x,y,z,w,d,type,theme){this.w=w;this.d=d;this.h=.
 export class Arena{constructor(s){const K=hasK(),Z=[6.5,5.5,6.5,5];this.plats=[new Plat(s,0,0,0,16,16,'static')];this.pickups=[];const T=['static','move','bounce','crumble','slip','static','belt','vanish','crumble'];
  // torre a spirale: due bracci con piattaforme di taglia variabile, erba in basso e neve in alto
  for(let k=0;k<2;k++)for(let i=0;i<32;i++){const a=i*.55+k*Math.PI,r=11+(i%3)*2.5,y=1.2+i*.95,z=K?Z[(i+k)%4]:6.5,q=new Plat(s,Math.cos(a)*r,y,Math.sin(a)*r,z,z,T[(i+k*3)%9],y>18?'snow':'grass');this.plats.push(q);
-  if(K&&q.type==='static'&&i%2===0)put(s,i%4===0?'k_flowers':'k_mush',q.o.x+z*.3,y,q.o.z-z*.3,2.2,i);
-  const ty=i%3===1?'coin':i%5===3?(k?'jump':'speed'):null;if(ty){const c=ty==='coin'?0xffd23f:ty==='speed'?0x33e0ff:0x44ff66;const m=pickup(ty,c);s.add(m);this.pickups.push({mesh:m,plat:q,type:ty,ph:Math.random()*6,got:false})}}
+  if(K&&q.type==='static'&&i%2===0){const sn=y>18,pn=sn&&i%4===0;put(s,pn?'kp_tree_pine_snow':sn?'k_stones':i%4===0?'k_flowers':i%6===2?'kp_flowers_tall':'k_mush',q.o.x+z*.3,y,q.o.z-z*.3,pn?1.5:2.2,i);if(!sn&&i%6===0)put(s,'kp_plant',q.o.x-z*.3,y,q.o.z+z*.28,2.4,i*2)}
+  const ty=i%3===1?'coin':i%8===6?'gem':i%5===3?(k?'jump':'speed'):null;if(ty){const c=ty==='gem'?0xff5ad8:ty==='coin'?0xffd23f:ty==='speed'?0x33e0ff:0x44ff66;const m=pickup(ty,c);s.add(m);this.pickups.push({mesh:m,plat:q,type:ty,ph:Math.random()*6,got:false})}}
  this.plats.push(new Plat(s,0,32,0,11,11,'static','snow'));
- if(K){for(const sx of[-1,1])put(s,'g_flag',sx*4.3,32,sx*4.3,5);put(s,'k_sign',-6.6,0,0,3,1.57);put(s,'k_arrows',0,0,-7.2,3.2,0);this.star=put(s,'k_star',0,37,0,9)}
+ if(K){for(const sx of[-1,1]){put(s,'g_flag',sx*4.3,32,sx*4.3,5);put(s,'kp_tree_pine_snow',sx*4.3,32,-sx*4.3,3.2,sx)}put(s,'kp_chest',0,32,0,3.4,.4);
+  // angoli della piattaforma di partenza: casse, botti e un piccolo bottino
+  put(s,'kp_crate_strong',7,0,7,2.6,.3);put(s,'k_crate',7,2.6*.6,7,2.2,.9);put(s,'kp_crate_item',5.2,0,7.2,2.4,0);put(s,'k_barrel',-7,0,7,2.6,0);put(s,'k_barrel',-5.3,0,7.4,2.2,1);put(s,'kp_chest',-7,0,-7,2.6,2.4);put(s,'k_crate',7,0,-7,2.4,.5);
+  put(s,'g_windmill',-60,-3,-34,14,.7);put(s,'g_windmill',62,-3,-22,12,-.5);put(s,'k_sign',-6.6,0,0,3,1.57);put(s,'k_arrows',0,0,-7.2,3.2,0);this.star=put(s,'k_star',0,37,0,9)}
  else if(A.props)for(const sx of[-1,1]){const f=prop('flag');f.scale.setScalar(2.2);f.position.set(sx*4.3,32,sx*4.3);shade(f);s.add(f)}
  if(K&&A.props.k_rocks)islands(s,-3,14,36,52);
  else{const rk=new THREE.MeshStandardMaterial({color:0x3b2a30,flatShading:true,roughness:1});for(let i=0;i<14;i++){const a=i*.45,r=34+Math.random()*14,m=rock(i,rk);m.position.set(Math.cos(a)*r,-2+Math.random()*5,Math.sin(a)*r);m.castShadow=true;s.add(m)}}}
